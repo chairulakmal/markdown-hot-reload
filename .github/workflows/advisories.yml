@@ -1,0 +1,27 @@
+name: Advisories
+
+# CI audits the dependency tree only when a commit triggers it, so a quiet
+# repository collects advisories unseen. This run fails on main within a week
+# of a new advisory, and GitHub emails the failure.
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Never a required check: it does not run on pull requests, so it never
+  # reports there.
+  advisories:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Advisories only: licenses, bans and sources can change only with a
+      # commit, and `ci` checks every commit.
+      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+        with:
+          command: check advisories

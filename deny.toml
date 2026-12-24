@@ -49,6 +49,10 @@ allow = [
     "Apache-2.0",
     "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",
+    # `zstd`, `zstd-safe` and `zstd-sys`, reached only through rust-embed's
+    # `compression` feature. They moved from MIT to BSD-3-Clause in the
+    # releases that fix RUSTSEC-2026-0391, -0398, -0403 and -0410.
+    "BSD-3-Clause",
     "ISC",
     "Zlib",
     "0BSD",

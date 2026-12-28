@@ -30,6 +30,8 @@ Always change the tag suffix and the snap channel together. The value of this la
 
 **Get a snap onto `edge`**
 
+snapcraft keeps the Store login in the desktop keyring. A session with no desktop login, such as SSH or a text console, has no unlocked keyring, so every Store command fails with "Failed to unlock the keyring". Log in to the desktop, which steps 8 to 11 need anyway. Or sign in without the keyring: run `snapcraft export-login <file>`, then `export SNAPCRAFT_STORE_CREDENTIALS=$(cat <file>)`, and check with `snapcraft whoami`. The file is a Store credential, and snapcraft writes it read-only, so delete it after step 16 with `chmod u+w <file> && shred -u <file>`, and unset the variable.
+
 4. Check the Store queue is empty first, with `snapcraft revisions <snap>`. A revision held for manual review stops every later upload from finishing, so clear it before uploading rather than after.
 5. Download the merge commit's snap artifact: `gh run download <run-id> -R chairulakmal/markdown-hot-reload -n markdown-hot-reload-snap`. Do not build it locally; the artifact is what CI actually produced, and that is the thing about to be tested and released.
 6. Verify the artifact before uploading it, by unpacking it with `unsquashfs` and checking `meta/`: `version` and `grade` in `snap.yaml`, `confinement: strict`, no unexpected `slots:` block, and `Exec` plus `StartupWMClass` set correctly in `meta/gui/*.desktop`. This check is cheap, and it catches a stale or wrong build before it reaches the Store, where revisions are permanent.
